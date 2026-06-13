@@ -16,9 +16,8 @@
       @touchcancel="stopRecord"
     >
       <span class="pulse-ring" v-if="isRecording"></span>
-      <span class="recorder-icon" v-if="isProcessing">⏳</span>
-      <span class="recorder-icon" v-else-if="isRecording">🎤</span>
-      <span class="recorder-icon" v-else>🎤</span>
+      <AppIcon name="spinner" :size="18" :spin="true" class="recorder-icon" v-if="isProcessing" />
+      <AppIcon name="mic" :size="18" class="recorder-icon" v-else />
     </button>
     <span v-if="recordingDuration > 0 && isRecording" class="recording-duration">
       {{ formatDuration(recordingDuration) }}
@@ -28,9 +27,11 @@
 
 <script>
 import MicRecorder from '../services/audioRecorder'
+import AppIcon from './AppIcon.vue'
 
 export default {
   name: 'AudioRecorder',
+  components: { AppIcon },
   props: {
     disabled: { type: Boolean, default: false },
   },
@@ -141,11 +142,12 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-full);
-  background: var(--bg-tertiary);
-  border: 1px solid var(--border-primary);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+  color: var(--text-secondary);
   cursor: pointer;
   transition: all 150ms ease;
   flex-shrink: 0;
@@ -153,7 +155,7 @@ export default {
 
 .recorder-btn:hover:not(:disabled) {
   border-color: var(--accent-primary);
-  background: var(--bg-elevated);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .recorder-btn:disabled {

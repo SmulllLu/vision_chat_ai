@@ -6,17 +6,19 @@
     :disabled="isLoading"
     @click="toggle"
   >
-    <span v-if="isLoading" class="audio-icon audio-icon--spin">⟳</span>
-    <span v-else-if="isPlaying" class="audio-icon">⏹</span>
-    <span v-else class="audio-icon">🔊</span>
+    <AppIcon name="spinner" :size="14" :spin="true" class="audio-icon" v-if="isLoading" />
+    <AppIcon name="stop" :size="14" class="audio-icon" v-else-if="isPlaying" />
+    <AppIcon name="speaker" :size="14" class="audio-icon" v-else />
   </button>
 </template>
 
 <script>
 import AudioPlayerService from '../services/audioPlayer'
+import AppIcon from './AppIcon.vue'
 
 export default {
   name: 'AudioPlayer',
+  components: { AppIcon },
   props: {
     messageId: { type: String, required: true },
     text: { type: String, required: true },
@@ -143,12 +145,4 @@ export default {
   cursor: wait;
 }
 
-.audio-icon {
-  font-size: 12px;
-  line-height: 1;
-}
-
-.audio-icon--spin {
-  animation: spin 0.8s linear infinite;
-}
 </style>
