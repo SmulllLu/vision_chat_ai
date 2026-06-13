@@ -105,12 +105,16 @@ export default {
      * ================================================================ */
     onVideoReady(videoEl) {
       // 保留 video 元素引用供 CameraManager 使用
-      this._videoEl = videoEl
+      this.videoEl = videoEl
     },
 
     async toggleCamera() {
       if (this.cameraState === 'active' || this.cameraState === 'paused') {
         // 关闭摄像头
+        if (this.frameSyncTimer) {
+          clearInterval(this.frameSyncTimer)
+          this.frameSyncTimer = null
+        }
         this.cameraManager.stop()
         this.cameraState = 'off'
         this.isCameraPaused = false
@@ -123,10 +127,10 @@ export default {
         this.cameraError = ''
 
         // 等待 video 元素准备好
-        if (!this._videoEl) {
+        if (!this.videoEl) {
           await this.$nextTick()
           // 重新尝试获取 video 引用
-          if (!this._videoEl) {
+          if (!this.videoEl) {
             throw new Error('Video element not ready')
           }
         }
@@ -135,14 +139,14 @@ export default {
         const settings = this.loadSettings()
         const frameInterval = settings.frameInterval || 2000
 
-        await this.cameraManager.start(this._videoEl, {
+        await this.cameraManager.start(this.videoEl, {
           width: settings.frameWidth || 640,
           height: settings.frameHeight || 480,
         })
         this.cameraManager.startCapture(frameInterval)
 
         // 定时同步帧
-        this._frameSyncTimer = setInterval(() => {
+        this.frameSyncTimer = setInterval(() => {
           this.frames = this.cameraManager.getFrames()
         }, 500)
 

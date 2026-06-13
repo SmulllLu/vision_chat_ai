@@ -35,7 +35,7 @@
       </div>
 
       <!-- Active / Paused: 显示 video -->
-      <div v-else class="camera-video-wrapper">
+      <div v-show="state === 'active' || state === 'paused'" class="camera-video-wrapper">
         <video
           ref="videoEl"
           class="camera-video"
