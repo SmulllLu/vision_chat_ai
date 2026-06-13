@@ -1,4 +1,6 @@
-"""Bailian TTS Provider — Qwen3-TTS"""
+"""Bailian TTS Provider — Qwen3-TTS Flash"""
+
+import base64
 
 import httpx
 
@@ -6,14 +8,14 @@ from app.providers.base import TTSProvider, TTSResult
 
 
 class BailianTTSProvider(TTSProvider):
-    """百炼语音合成 — 使用 Qwen3-TTS"""
+    """百炼语音合成 — 使用 Qwen3-TTS Flash"""
 
     def __init__(
         self,
         api_key: str,
         tts_url: str,
         model: str,
-        voice: str = "zh_female_vv",
+        voice: str = "Cherry",
         test_mode: bool = False,
     ):
         super().__init__(test_mode)
@@ -39,22 +41,32 @@ class BailianTTSProvider(TTSProvider):
             },
             json={
                 "model": self.model,
-                "input": {"text": text},
-                "parameters": {
+                "input": {
+                    "text": text,
                     "voice": use_voice,
-                    "format": fmt,
                 },
             },
         )
         response.raise_for_status()
         data = response.json()
-        audio_url = data.get("output", {}).get("audio_url", "")
+
+        # API response: output.audio is a dict with url/data/expires_at fields
+        output = data.get("output", {})
         audio_b64 = ""
+        audio_info = output.get("audio") or output.get("audio_url") or {}
+
+        if isinstance(audio_info, dict):
+            audio_url = audio_info.get("url", "")
+        elif isinstance(audio_info, str):
+            audio_url = audio_info
+        else:
+            audio_url = ""
+
         if audio_url:
             resp = await client.get(audio_url)
             resp.raise_for_status()
-            import base64
             audio_b64 = base64.b64encode(resp.content).decode("utf-8")
+
         return TTSResult(
             audio_base64=audio_b64,
             fmt=fmt,

@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     # Bailian (阿里云百炼) - LLM + Vision + TTS
     bailian_api_key: str = ""
     bailian_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-    bailian_tts_url: str = "https://dashscope.aliyuncs.com/api/v1/services/aigc/text-to-speech/speech-synthesize"
+    bailian_tts_url: str = "https://dashscope.aliyuncs.com/api/v1/services/aigc/multimodal-generation/generation"
 
     # Baidu (百度智能云) - ASR
     baidu_api_key: str = ""
@@ -40,8 +40,8 @@ class Settings(BaseSettings):
     # Model names
     vision_model: str = "qwen-plus"       # Qwen 3.7 Plus (多模态)
     llm_model: str = "qwen-plus"          # Qwen 3.7 Plus (对话)
-    tts_model: str = "qwen3-tts"          # Qwen3-TTS
-    tts_voice: str = "zh_female_vv"       # 默认音色
+    tts_model: str = "qwen3-tts-flash"    # Qwen3-TTS Flash
+    tts_voice: str = "Cherry"             # 默认音色
 
     # Vision
     max_frames_per_request: int = 10
