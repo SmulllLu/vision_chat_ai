@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a1f2e"/>
+      <stop offset="100%" stop-color="#0f1419"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4a6cf7"/>
+      <stop offset="100%" stop-color="#6b5ce7"/>
+    </linearGradient>
+  </defs>
+  <!-- 背景圆 -->
+  <circle cx="32" cy="32" r="31" fill="url(#bg)" stroke="#2d3748" stroke-width="2"/>
+  <!-- 眼睛图标 -->
+  <path d="M8 32s6-14 24-14 24 14 24 14-6 14-24 14S8 32 8 32z" stroke="url(#accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="32" cy="32" r="7" stroke="url(#accent)" stroke-width="3"/>
+  <!-- 瞳孔高光 -->
+  <circle cx="35" cy="29" r="2.5" fill="#4a6cf7" opacity="0.8"/>
+</svg>
