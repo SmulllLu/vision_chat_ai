@@ -222,7 +222,6 @@ export default {
 
         await this.voiceRecorder.start()
         this.voiceMode = true
-        console.log('Voice mode activated')
       } catch (err) {
         console.error('Failed to start voice mode:', err)
         this.voiceMode = false
