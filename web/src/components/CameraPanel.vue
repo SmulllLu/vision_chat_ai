@@ -2,34 +2,31 @@
   <div class="camera-panel">
     <!-- 顶部标题栏 -->
     <div class="camera-header">
-      <h3 class="camera-title">📷 摄像头</h3>
+      <h3 class="camera-title">
+        <AppIcon name="camera" :size="16" />
+        摄像头
+      </h3>
       <button
         v-if="state === 'active' || state === 'paused'"
         class="camera-toggle-btn"
         :title="isPaused ? '恢复捕获' : '暂停捕获'"
         @click="$emit('toggle-pause')"
       >
-        {{ isPaused ? '▶️' : '⏸️' }}
+        <AppIcon :name="isPaused ? 'play' : 'pause'" :size="14" />
       </button>
     </div>
 
     <!-- 视频区域 -->
     <div class="camera-viewport">
-      <!-- Off 状态 -->
-      <div v-if="state === 'off'" class="camera-placeholder" @click="$emit('toggle-camera')">
-        <span class="placeholder-icon">📷</span>
-        <p class="placeholder-text">点击启动摄像头</p>
-      </div>
-
       <!-- Loading 状态 -->
-      <div v-else-if="state === 'loading'" class="camera-placeholder">
+      <div v-if="state === 'loading'" class="camera-placeholder">
         <span class="spinner"></span>
         <p class="placeholder-text">正在打开摄像头...</p>
       </div>
 
       <!-- Error 状态 -->
       <div v-else-if="state === 'error'" class="camera-placeholder camera-placeholder--error">
-        <span class="placeholder-icon">⚠️</span>
+        <span class="placeholder-icon"><AppIcon name="warning" :size="40" /></span>
         <p class="placeholder-text error-text">{{ errorMessage }}</p>
         <button class="retry-btn" @click="$emit('toggle-camera')">重试</button>
       </div>
@@ -45,7 +42,7 @@
         ></video>
         <!-- Paused 遮罩 -->
         <div v-if="state === 'paused'" class="paused-overlay">
-          <span class="paused-icon">⏸️</span>
+          <AppIcon name="pause" :size="28" />
           <span class="paused-text">已暂停</span>
         </div>
       </div>
@@ -71,15 +68,18 @@
         @click="$emit('toggle-camera')"
         title="关闭摄像头"
       >
-        ⏹ 关闭
+        <AppIcon name="stop" :size="12" /> 关闭
       </button>
     </div>
   </div>
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
+
 export default {
   name: 'CameraPanel',
+  components: { AppIcon },
   props: {
     state: {
       type: String,
@@ -101,18 +101,20 @@ export default {
 .camera-panel {
   display: flex;
   flex-direction: column;
-  width: var(--camera-width);
-  min-width: var(--camera-width);
+  width: 100%;
   background: var(--bg-secondary);
-  border-right: 1px solid var(--border-primary);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--glass-border);
 }
 
 .camera-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-4);
   border-bottom: 1px solid var(--border-subtle);
 }
 
@@ -148,17 +150,20 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-4);
+  padding: var(--space-2);
   min-height: 0;
 }
 
 .camera-video-wrapper {
   position: relative;
-  width: 100%;
   aspect-ratio: 4 / 3;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
   border-radius: var(--radius-md);
   overflow: hidden;
-  background: #000;
+  background: #0a0d14;
+  box-shadow: 0 0 60px rgba(74, 108, 247, 0.06);
 }
 
 .camera-video {
@@ -179,10 +184,6 @@ export default {
   color: var(--yellow-primary);
 }
 
-.paused-icon {
-  font-size: 32px;
-}
-
 .paused-text {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
@@ -195,19 +196,14 @@ export default {
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  width: 100%;
   aspect-ratio: 4 / 3;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 120px;
   border-radius: var(--radius-md);
   border: 2px dashed var(--border-primary);
-  cursor: pointer;
   transition: all 150ms ease;
   color: var(--text-tertiary);
-}
-
-.camera-placeholder:hover {
-  border-color: var(--accent-primary);
-  background: var(--accent-muted);
-  color: var(--accent-primary);
 }
 
 .camera-placeholder--error {

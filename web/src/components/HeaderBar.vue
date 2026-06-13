@@ -2,7 +2,7 @@
   <header class="header">
     <div class="header-inner">
       <router-link to="/" class="header-brand">
-        <span class="brand-icon">👁️</span>
+        <AppIcon name="eye" :size="22" class="brand-icon" />
         <span class="brand-text">Vision Chat AI</span>
       </router-link>
       <nav class="header-nav">
@@ -12,8 +12,8 @@
           active-class="nav-link--active"
           exact-active-class=""
         >
-          <span class="nav-icon">⚙️</span>
-          <span class="nav-label">Settings</span>
+          <AppIcon name="settings" :size="16" class="nav-icon" />
+          <span class="nav-label">设置</span>
         </router-link>
       </nav>
     </div>
@@ -21,8 +21,11 @@
 </template>
 
 <script>
+import AppIcon from './AppIcon.vue'
+
 export default {
   name: 'HeaderBar',
+  components: { AppIcon },
 }
 </script>
 
@@ -33,7 +36,7 @@ export default {
   left: 0;
   right: 0;
   height: var(--header-height);
-  background: linear-gradient(135deg, #1a1f2e 0%, #1e2538 100%);
+  background: linear-gradient(135deg, var(--header-bg-start) 0%, var(--header-bg-end) 100%);
   border-bottom: 1px solid var(--border-primary);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);

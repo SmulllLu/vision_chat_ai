@@ -6,6 +6,11 @@
       { 'chat-message--streaming': message.isStreaming }
     ]"
   >
+    <!-- 头像：assistant 在左，user 在右 -->
+    <div class="message-avatar" :class="`message-avatar--${message.role}`">
+      <AppIcon :name="message.role === 'assistant' ? 'eye' : 'user'" :size="18" />
+    </div>
+
     <div class="message-bubble">
       <div class="message-content">
         {{ message.content }}
@@ -26,10 +31,11 @@
 
 <script>
 import AudioPlayer from './AudioPlayer.vue'
+import AppIcon from './AppIcon.vue'
 
 export default {
   name: 'ChatMessage',
-  components: { AudioPlayer },
+  components: { AudioPlayer, AppIcon },
   props: {
     message: {
       type: Object,
@@ -53,7 +59,7 @@ export default {
 <style scoped>
 .chat-message {
   display: flex;
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-2);
   animation: fade-in-up 200ms ease-out both;
 }
 
@@ -63,6 +69,33 @@ export default {
 
 .chat-message--assistant {
   justify-content: flex-start;
+}
+
+/* ---- 头像 ---- */
+.message-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.chat-message--assistant .message-avatar {
+  margin-right: var(--space-3);
+  background: linear-gradient(135deg, var(--accent-primary), #6b5ce7);
+  color: #fff;
+  order: 0;
+}
+
+.chat-message--user .message-avatar {
+  margin-left: var(--space-3);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-primary);
+  color: var(--text-secondary);
+  order: 1;
 }
 
 .message-bubble {

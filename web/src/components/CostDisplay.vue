@@ -43,7 +43,9 @@ export default {
       return (this.tokens.prompt + this.tokens.completion).toLocaleString()
     },
     formattedCost() {
-      return this.cost.toFixed(6)
+      // 保留足够的有效数字，避免显示 ¥0.000000
+      if (this.cost < 0.001) return '<0.001'
+      return this.cost.toFixed(4)
     },
   },
 }
@@ -53,13 +55,15 @@ export default {
 .cost-display {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-6);
-  background: rgba(21, 26, 37, 0.95);
-  border-top: 1px solid var(--border-subtle);
+  padding: var(--space-1) var(--space-3);
+  margin: 0 var(--space-2);
+  background: transparent;
   font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
+  font-size: 10px;
   color: var(--text-tertiary);
+  opacity: 0.7;
   animation: slide-up 300ms ease both;
 }
 

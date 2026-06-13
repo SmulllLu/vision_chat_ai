@@ -96,8 +96,18 @@
   --z-toast:    40;
   --z-tooltip:  50;
 
+  /* ---- Header ---- */
+  --header-height:      52px;
+  --header-bg-start:    #1a1f2e;
+  --header-bg-end:      #1e2538;
+
+  /* ---- Card & Glass ---- */
+  --radius-card:        16px;
+  --shadow-card:        0 2px 16px rgba(0, 0, 0, 0.35);
+  --glass-bg:           rgba(26, 31, 46, 0.88);
+  --glass-border:       rgba(255, 255, 255, 0.06);
+
   /* ---- Layout ---- */
-  --header-height:   52px;
-  --camera-width:    360px;
-  --input-min-height: 44px;
+  --cost-bg:            rgba(21, 26, 37, 0.95);
+  --input-min-height:   44px;
 }

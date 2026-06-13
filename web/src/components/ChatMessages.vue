@@ -2,11 +2,13 @@
   <div class="chat-messages" ref="scrollContainer" @scroll="onScroll">
     <!-- 空状态 -->
     <div v-if="messages.length === 0" class="empty-state">
-      <div class="empty-icon">💬</div>
+      <div class="empty-icon-wrapper">
+        <AppIcon name="chat" :size="48" class="empty-icon" />
+      </div>
       <h2 class="empty-title">Vision Chat AI</h2>
       <p class="empty-desc">
-        打开摄像头，让 AI 看到你的世界<br />
-        输入消息或按住录音按钮开始对话
+        点击 <AppIcon name="camera" :size="14" class="empty-inline-icon" /> 打开摄像头，让 AI 看到你的世界<br />
+        输入消息或点击 <AppIcon name="mic" :size="14" class="empty-inline-icon" /> 开始语音对话
       </p>
     </div>
 
@@ -35,10 +37,11 @@
 
 <script>
 import ChatMessage from './ChatMessage.vue'
+import AppIcon from './AppIcon.vue'
 
 export default {
   name: 'ChatMessages',
-  components: { ChatMessage },
+  components: { ChatMessage, AppIcon },
   props: {
     messages: { type: Array, required: true },
   },
@@ -95,25 +98,47 @@ export default {
   height: 100%;
   text-align: center;
   padding: var(--space-8);
+  animation: empty-fade-in 0.6s ease both;
 }
 
-.empty-icon {
-  font-size: 64px;
-  margin-bottom: var(--space-4);
-  opacity: 0.5;
+@keyframes empty-fade-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.empty-icon-wrapper {
+  width: 96px;
+  height: 96px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, var(--accent-muted), rgba(74,108,247,0.08));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: var(--space-6);
+  color: var(--accent-primary);
+  opacity: 0.7;
 }
 
 .empty-title {
   font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-semibold);
-  color: var(--text-primary);
-  margin-bottom: var(--space-2);
+  font-weight: var(--font-weight-bold);
+  background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-primary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: var(--space-3);
 }
 
 .empty-desc {
   font-size: var(--font-size-base);
   color: var(--text-tertiary);
   line-height: var(--line-height-relaxed);
+  max-width: 320px;
+}
+
+.empty-inline-icon {
+  vertical-align: -2px;
+  color: var(--accent-primary);
 }
 
 /* ---- 滚动按钮 ---- */
