@@ -39,8 +39,8 @@ export default {
       isRecording: false,
       isProcessing: false,
       recordingDuration: 0,
-      _recorder: null,
-      _durationTimer: null,
+      recorderInstance: null,
+      durationTimer: null,
     }
   },
   computed: {
@@ -58,13 +58,13 @@ export default {
       if (this.disabled || this.isProcessing) return
 
       try {
-        this._recorder = new MicRecorder()
-        await this._recorder.start()
+        this.recorderInstance = new MicRecorder()
+        await this.recorderInstance.start()
         this.isRecording = true
         this.recordingDuration = 0
 
         // 计时器更新录制时长
-        this._durationTimer = setInterval(() => {
+        this.durationTimer = setInterval(() => {
           this.recordingDuration += 0.1
         }, 100)
 
@@ -76,17 +76,17 @@ export default {
     },
 
     async stopRecord() {
-      if (!this.isRecording || !this._recorder) return
+      if (!this.isRecording || !this.recorderInstance) return
 
       this.isRecording = false
-      if (this._durationTimer) {
-        clearInterval(this._durationTimer)
-        this._durationTimer = null
+      if (this.durationTimer) {
+        clearInterval(this.durationTimer)
+        this.durationTimer = null
       }
 
       try {
         this.isProcessing = true
-        const result = await this._recorder.stop()
+        const result = await this.recorderInstance.stop()
         this.$root.$emit('recording-end', {
           audioBase64: result.audioBase64,
           duration: result.duration,
@@ -108,12 +108,12 @@ export default {
     },
 
     cleanup() {
-      if (this._durationTimer) {
-        clearInterval(this._durationTimer)
+      if (this.durationTimer) {
+        clearInterval(this.durationTimer)
       }
-      if (this._recorder) {
-        this._recorder.cancel()
-        this._recorder = null
+      if (this.recorderInstance) {
+        this.recorderInstance.cancel()
+        this.recorderInstance = null
       }
       this.isRecording = false
       this.isProcessing = false

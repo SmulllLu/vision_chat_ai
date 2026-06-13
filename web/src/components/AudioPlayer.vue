@@ -26,8 +26,8 @@ export default {
     return {
       isPlaying: false,
       isLoading: false,
-      _player: null,
-      _cachedAudio: this.audioBase64 || null,
+      playerService: null,
+      cachedAudio: this.audioBase64 || null,
     }
   },
   computed: {
@@ -38,8 +38,8 @@ export default {
     },
   },
   beforeDestroy() {
-    if (this._player) {
-      this._player.stop()
+    if (this.playerService) {
+      this.playerService.stop()
     }
   },
   methods: {
@@ -56,8 +56,8 @@ export default {
         this.isLoading = true
 
         // 如果已有缓存的音频，直接播放
-        if (this._cachedAudio) {
-          await this._doPlay(this._cachedAudio)
+        if (this.cachedAudio) {
+          await this.doPlayAudio(this.cachedAudio)
           return
         }
 
@@ -68,9 +68,9 @@ export default {
         })
 
         // 等待 TTS 响应（通过事件回传）
-        const handler = ({ audioBase64, format }) => {
-          this._cachedAudio = audioBase64
-          this._doPlay(audioBase64, format)
+        const handler = ({ audioBase64 }) => {
+          this.cachedAudio = audioBase64
+          this.doPlayAudio(audioBase64)
         }
         this.$root.$on('tts-response', handler)
         // 10 秒超时
@@ -86,16 +86,15 @@ export default {
       }
     },
 
-    async _doPlay(audioBase64, format = 'mp3') {
+    async doPlayAudio(audioBase64) {
       try {
-        if (!this._player) {
-          this._player = new AudioPlayerService()
-          this._player.onEnded(() => {
+        if (!this.playerService) {
+          this.playerService = new AudioPlayerService()
+          this.playerService.onEnded(() => {
             this.isPlaying = false
           })
         }
-        const mimeType = format === 'mp3' ? 'audio/mp3' : 'audio/wav'
-        await this._player.play(audioBase64, mimeType)
+        await this.playerService.play(audioBase64)
         this.isLoading = false
         this.isPlaying = true
       } catch (err) {
@@ -106,8 +105,8 @@ export default {
     },
 
     stop() {
-      if (this._player) {
-        this._player.stop()
+      if (this.playerService) {
+        this.playerService.stop()
       }
       this.isPlaying = false
     },

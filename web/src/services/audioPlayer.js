@@ -39,7 +39,7 @@ export class AudioPlayer {
    * @param {string} mimeType — e.g. 'audio/mp3', 'audio/wav'
    * @returns {Promise<void>}
    */
-  async play(audioBase64, mimeType = 'audio/mp3') {
+  async play(audioBase64) {
     this.stop()
 
     const ctx = this._getContext()

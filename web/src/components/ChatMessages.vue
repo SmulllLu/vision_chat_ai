@@ -45,13 +45,13 @@ export default {
   data() {
     return {
       showScrollBtn: false,
-      _autoScroll: true,
+      autoScrollEnabled: true,
     }
   },
   watch: {
     messages: {
       handler() {
-        if (this._autoScroll) {
+        if (this.autoScrollEnabled) {
           this.$nextTick(() => this.scrollToBottom())
         }
       },
@@ -64,15 +64,15 @@ export default {
       if (!el) return
       const threshold = 80
       const distToBottom = el.scrollHeight - el.scrollTop - el.clientHeight
-      this._autoScroll = distToBottom < threshold
-      this.showScrollBtn = !this._autoScroll && this.messages.length > 0
+      this.autoScrollEnabled = distToBottom < threshold
+      this.showScrollBtn = !this.autoScrollEnabled && this.messages.length > 0
     },
     scrollToBottom() {
       const el = this.$refs.scrollContainer
       if (!el) return
       el.scrollTop = el.scrollHeight
       this.showScrollBtn = false
-      this._autoScroll = true
+      this.autoScrollEnabled = true
     },
   },
 }
