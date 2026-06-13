@@ -70,6 +70,15 @@ class BaiduASRProvider(ASRProvider):
         token = await self._get_access_token()
 
         client = await self._get_client()
+
+        # 计算原始音频字节数（百度要求原始数据长度，而非 base64 字符串长度）
+        import base64 as _b64
+        try:
+            raw_bytes = _b64.b64decode(audio_base64)
+            raw_len = len(raw_bytes)
+        except Exception:
+            raw_len = len(audio_base64)
+
         body = {
             "format": use_fmt,
             "rate": use_rate,
@@ -77,7 +86,7 @@ class BaiduASRProvider(ASRProvider):
             "cuid": "vision_chat_ai",
             "token": token,
             "speech": audio_base64,
-            "len": len(audio_base64),
+            "len": raw_len,
         }
         try:
             response = await client.post(
