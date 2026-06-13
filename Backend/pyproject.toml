@@ -13,3 +13,9 @@ dependencies = [
     "Pillow>=10.0",
     "numpy>=1.26",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+    "pytest-asyncio>=1.4.0",
+]
