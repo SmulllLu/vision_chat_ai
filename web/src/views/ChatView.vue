@@ -267,8 +267,9 @@ export default {
      * ================================================================ */
     async handleRecordingEnd(payload) {
       try {
+        // PCM Int16 16kHz mono — 直接发送给百度 ASR
         const result = await transcribeAudio(payload.audioBase64, {
-          format: payload.mimeType === 'audio/webm;codecs=opus' ? 'webm' : 'pcm',
+          format: 'pcm',
           rate: 16000,
         })
         this.$root.$emit('asr-result', { text: result.text })
