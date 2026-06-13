@@ -24,7 +24,7 @@ uv sync
 
 # Mock 模式启动（无需 API Key）
 VISION_PROVIDER=mock ASR_PROVIDER=mock TTS_PROVIDER=mock LLM_PROVIDER=mock \
-uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8080
 ```
 
 ## API 接口
