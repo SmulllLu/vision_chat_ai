@@ -1,0 +1,157 @@
+<template>
+  <div class="chat-messages" ref="scrollContainer" @scroll="onScroll">
+    <!-- 空状态 -->
+    <div v-if="messages.length === 0" class="empty-state">
+      <div class="empty-icon">💬</div>
+      <h2 class="empty-title">Vision Chat AI</h2>
+      <p class="empty-desc">
+        打开摄像头，让 AI 看到你的世界<br />
+        输入消息或按住录音按钮开始对话
+      </p>
+    </div>
+
+    <!-- 消息列表 -->
+    <template v-else>
+      <ChatMessage
+        v-for="msg in messages"
+        :key="msg.id"
+        :message="msg"
+      />
+    </template>
+
+    <!-- 滚动到底部 FAB -->
+    <transition name="fab-fade">
+      <button
+        v-if="showScrollBtn"
+        class="scroll-btn"
+        @click="scrollToBottom"
+        title="回到底部"
+      >
+        ↓
+      </button>
+    </transition>
+  </div>
+</template>
+
+<script>
+import ChatMessage from './ChatMessage.vue'
+
+export default {
+  name: 'ChatMessages',
+  components: { ChatMessage },
+  props: {
+    messages: { type: Array, required: true },
+  },
+  data() {
+    return {
+      showScrollBtn: false,
+      _autoScroll: true,
+    }
+  },
+  watch: {
+    messages: {
+      handler() {
+        if (this._autoScroll) {
+          this.$nextTick(() => this.scrollToBottom())
+        }
+      },
+      deep: true,
+    },
+  },
+  methods: {
+    onScroll() {
+      const el = this.$refs.scrollContainer
+      if (!el) return
+      const threshold = 80
+      const distToBottom = el.scrollHeight - el.scrollTop - el.clientHeight
+      this._autoScroll = distToBottom < threshold
+      this.showScrollBtn = !this._autoScroll && this.messages.length > 0
+    },
+    scrollToBottom() {
+      const el = this.$refs.scrollContainer
+      if (!el) return
+      el.scrollTop = el.scrollHeight
+      this.showScrollBtn = false
+      this._autoScroll = true
+    },
+  },
+}
+</script>
+
+<style scoped>
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-6);
+  scroll-behavior: smooth;
+}
+
+/* ---- 空状态 ---- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  padding: var(--space-8);
+}
+
+.empty-icon {
+  font-size: 64px;
+  margin-bottom: var(--space-4);
+  opacity: 0.5;
+}
+
+.empty-title {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-primary);
+  margin-bottom: var(--space-2);
+}
+
+.empty-desc {
+  font-size: var(--font-size-base);
+  color: var(--text-tertiary);
+  line-height: var(--line-height-relaxed);
+}
+
+/* ---- 滚动按钮 ---- */
+.scroll-btn {
+  position: sticky;
+  bottom: var(--space-4);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-primary);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: var(--font-size-lg);
+  box-shadow: var(--shadow-md);
+  transition: all 150ms ease;
+  z-index: var(--z-panel);
+}
+
+.scroll-btn:hover {
+  background: var(--accent-primary);
+  color: #fff;
+  border-color: var(--accent-primary);
+}
+
+.fab-fade-enter-active,
+.fab-fade-leave-active {
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.fab-fade-enter,
+.fab-fade-leave-to {
+  opacity: 0;
+  transform: translateX(-50%) translateY(8px);
+}
+</style>
