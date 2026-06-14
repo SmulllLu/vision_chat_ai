@@ -42,6 +42,7 @@
 import CameraManager from '../services/camera'
 import { VoiceChatRecorder } from '../services/audioRecorder'
 import AudioPlayerService from '../services/audioPlayer'
+import { getMessages, setMessages, getCost, setCost } from '../services/chatStore'
 import { streamChatWithCallback } from '../api/chat'
 import { transcribeAudio } from '../api/asr'
 import { synthesizeSpeech } from '../api/tts'
@@ -62,9 +63,10 @@ export default {
   },
 
   data() {
+    const savedCost = getCost()
     return {
-      // 消息
-      messages: [],
+      // 消息（从全局 store 恢复）
+      messages: getMessages(),
 
       // 摄像头
       cameraManager: null,
@@ -83,9 +85,9 @@ export default {
       voiceState: 'idle',     // idle | listening | speaking | waiting
       ttsPlayer: null,
 
-      // 费用追踪
-      totalTokens: { prompt: 0, completion: 0 },
-      estimatedCost: 0,
+      // 费用追踪（从全局 store 恢复）
+      totalTokens: savedCost.totalTokens,
+      estimatedCost: savedCost.estimatedCost,
     }
   },
 
@@ -120,7 +122,6 @@ export default {
      * 摄像头
      * ================================================================ */
     onVideoReady(videoEl) {
-      // 保留 video 元素引用供 CameraManager 使用
       this.videoEl = videoEl
     },
 
@@ -270,7 +271,8 @@ export default {
         this.ttsPlayer.stop()
         this.ttsPlayer = null
       }
-      synthesizeSpeech(text).then((result) => {
+      const settings = this.loadSettings()
+      synthesizeSpeech(text, { voice: settings.ttsVoice || 'Cherry' }).then((result) => {
         if (!this.voiceMode) return
         this.ttsPlayer = new AudioPlayerService()
         this.ttsPlayer.onEnded(() => { this.ttsPlayer = null })
@@ -324,6 +326,7 @@ export default {
         timestamp: Date.now(),
       }
       this.messages.push(userMsg)
+      setMessages(this.messages)
 
       // 添加占位 AI 消息（流式填充）
       const aiMsg = {
@@ -361,6 +364,8 @@ export default {
             this.abortController = null
             // 估算费用
             this.estimateCost(apiMessages, aiMsg.content)
+            setMessages(this.messages)
+            setCost(this.totalTokens, this.estimatedCost)
 
             // 清空已使用的帧
             if (this.cameraManager) {
@@ -424,7 +429,10 @@ export default {
      * ================================================================ */
     async handleTTSRequest(payload) {
       try {
-        const result = await synthesizeSpeech(payload.text)
+        const settings = this.loadSettings()
+        const result = await synthesizeSpeech(payload.text, {
+          voice: settings.ttsVoice || 'Cherry',
+        })
         this.$root.$emit('tts-response', {
           audioBase64: result.audio_base64,
           format: result.format,

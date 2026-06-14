@@ -2,9 +2,7 @@
   <div id="app">
     <HeaderBar />
     <main class="app-main">
-      <keep-alive>
-        <router-view />
-      </keep-alive>
+      <router-view />
     </main>
   </div>
 </template>

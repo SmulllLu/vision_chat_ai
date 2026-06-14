@@ -171,6 +171,13 @@ export class CameraManager {
   }
 
   /**
+   * @returns {MediaStream|null}
+   */
+  getStream() {
+    return this._stream
+  }
+
+  /**
    * @returns {{ width: number, height: number }}
    */
   getDimensions() {
