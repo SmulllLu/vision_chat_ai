@@ -20,7 +20,7 @@ class BailianVisionProvider(VisionProvider):
 
     async def _get_client(self) -> httpx.AsyncClient:
         if self._client is None:
-            self._client = httpx.AsyncClient(timeout=httpx.Timeout(60.0))
+            self._client = httpx.AsyncClient(timeout=httpx.Timeout(60.0), trust_env=False)
         return self._client
 
     async def analyze(
