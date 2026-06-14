@@ -84,13 +84,16 @@
 
             <div class="form-group">
               <label class="form-label" for="ttsVoice">TTS 音色</label>
-              <input
-                id="ttsVoice"
-                v-model="form.ttsVoice"
-                type="text"
-                class="form-input"
-                placeholder="default"
-              />
+              <select id="ttsVoice" v-model="form.ttsVoice" class="form-input">
+                <option value="Cherry">Cherry · 芊悦（阳光亲切女声）</option>
+                <option value="Serena">Serena · 苏瑶（温柔小姐姐）</option>
+                <option value="Maia">Maia · 四月（知性女声）</option>
+                <option value="Stella">Stella · 少女阿月（甜美少女）</option>
+                <option value="Ethan">Ethan · 晨煦（阳光温暖男声）</option>
+                <option value="Kai">Kai · 凯（质感男声）</option>
+                <option value="Neil">Neil · 阿闻（新闻主持男声）</option>
+                <option value="default">系统默认</option>
+              </select>
             </div>
           </div>
         </section>
@@ -98,10 +101,12 @@
         <!-- 操作按钮 -->
         <div class="settings-actions">
           <button class="btn btn--primary" @click="saveSettings">
-            💾 保存设置
+            <AppIcon name="check" :size="16" />
+            保存设置
           </button>
           <button class="btn btn--ghost" @click="resetDefaults">
-            🔄 恢复默认
+            <AppIcon name="settings" :size="16" />
+            恢复默认
           </button>
         </div>
 
@@ -117,19 +122,22 @@
 </template>
 
 <script>
+import AppIcon from '../components/AppIcon.vue'
+
 const DEFAULTS = {
   frameInterval: 3,
   maxFrames: 10,
   frameWidth: 320,
   frameHeight: 240,
   sampleRate: 16000,
-  ttsVoice: 'default',
+  ttsVoice: 'Cherry',
 }
 
 const STORAGE_KEY = 'vision-chat-ai-settings'
 
 export default {
   name: 'SettingsView',
+  components: { AppIcon },
 
   data() {
     return {
@@ -307,12 +315,16 @@ select.form-input {
 }
 
 .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   padding: var(--space-3) var(--space-6);
   border-radius: var(--radius-md);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
   transition: all 150ms ease;
+  border: none;
 }
 
 .btn--primary {
