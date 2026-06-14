@@ -154,7 +154,7 @@ export default {
 
         // 加载设置
         const settings = this.loadSettings()
-        const frameInterval = settings.frameInterval || 2000
+        const frameInterval = settings.frameInterval || 3000
 
         await this.cameraManager.start(this.videoEl, {
           width: settings.frameWidth || 640,
@@ -263,6 +263,23 @@ export default {
       this.voiceState = 'idle'
     },
 
+    startTTS(text) {
+      if (!text || !this.voiceMode) return
+      // 停止之前的播放
+      if (this.ttsPlayer) {
+        this.ttsPlayer.stop()
+        this.ttsPlayer = null
+      }
+      synthesizeSpeech(text).then((result) => {
+        if (!this.voiceMode) return
+        this.ttsPlayer = new AudioPlayerService()
+        this.ttsPlayer.onEnded(() => { this.ttsPlayer = null })
+        this.ttsPlayer.play(result.audio_base64)
+      }).catch((err) => {
+        console.error('TTS error:', err)
+      })
+    },
+
     async autoPlayTTS(text) {
       if (!text || !this.voiceMode) return
       try {
@@ -342,7 +359,7 @@ export default {
             aiMsg.isStreaming = false
             this.isStreaming = false
             this.abortController = null
-            // 估算费用（简单模型）
+            // 估算费用
             this.estimateCost(apiMessages, aiMsg.content)
 
             // 清空已使用的帧
@@ -350,9 +367,9 @@ export default {
               this.cameraManager.clearFrames()
             }
 
-            // 语音模式：自动朗读 AI 回复
+            // 语音模式：立即为最终文本合成 TTS
             if (this.voiceMode && aiMsg.content) {
-              this.autoPlayTTS(aiMsg.content)
+              this.startTTS(aiMsg.content)
             }
           },
           onError: (err) => {

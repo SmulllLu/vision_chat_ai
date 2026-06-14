@@ -44,7 +44,7 @@ class ChatService:
         self, messages: list[dict], images_base64: list[str], model: str | None, max_tokens: int, temperature: float
     ):
         vision_prompt = self._build_vision_prompt(messages)
-        vision_result = await self.vision.analyze(images_base64, vision_prompt, max_tokens=1024)
+        vision_result = await self.vision.analyze(images_base64, vision_prompt, max_tokens=256)
         # 将视觉结果作为隐藏上下文注入，LLM 只需自然地聊
         augmented = list(messages) + [
             {"role": "user", "content": f"[系统提示：你现在能看到画面，内容是：{vision_result.description}。请直接自然地回应用户，不要提到这是描述或你看到了什么。]"}
@@ -58,7 +58,7 @@ class ChatService:
         # 先发一个占位符，让前端立即显示 typing 动画
         yield " "
         vision_prompt = self._build_vision_prompt(messages)
-        vision_result = await self.vision.analyze(images_base64, vision_prompt, max_tokens=1024)
+        vision_result = await self.vision.analyze(images_base64, vision_prompt, max_tokens=256)
         augmented = list(messages) + [
             {"role": "user", "content": f"[系统提示：你现在能看到画面，内容是：{vision_result.description}。请直接自然地回应用户，不要提到这是描述或你看到了什么。]"}
         ]

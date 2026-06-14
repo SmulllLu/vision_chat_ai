@@ -118,10 +118,10 @@
 
 <script>
 const DEFAULTS = {
-  frameInterval: 2,
+  frameInterval: 3,
   maxFrames: 10,
-  frameWidth: 640,
-  frameHeight: 480,
+  frameWidth: 320,
+  frameHeight: 240,
   sampleRate: 16000,
   ttsVoice: 'default',
 }

@@ -17,5 +17,5 @@ export async function synthesizeSpeech(text, options = {}) {
     voice: options.voice || 'default',
     format: options.format || 'mp3',
   })
-  return res.data // { audio_base64, format }
+  return res.data // { audio_base64, audio_url, format }
 }

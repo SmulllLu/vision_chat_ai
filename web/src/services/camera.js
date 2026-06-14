@@ -16,10 +16,10 @@ export class CameraManager {
     this._ctx = null
     this._intervalId = null
     this._frames = []
-    this._maxFrames = 10
-    this._width = 640
-    this._height = 480
-    this._quality = 0.85
+    this._maxFrames = 1
+    this._width = 240
+    this._height = 180
+    this._quality = 0.5
     this._isPaused = false
   }
 

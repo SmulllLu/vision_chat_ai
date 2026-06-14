@@ -39,7 +39,7 @@ class Settings(BaseSettings):
 
     # Model names
     vision_model: str = "qwen-vl-plus"    # Qwen VL Plus (多模态视觉)
-    llm_model: str = "qwen-plus"          # Qwen 3.7 Plus (对话)
+    llm_model: str = "qwen-turbo"         # Qwen Turbo (更快的对话)
     tts_model: str = "qwen3-tts-flash"    # Qwen3-TTS Flash
     tts_voice: str = "Cherry"             # 默认音色
 

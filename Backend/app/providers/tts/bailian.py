@@ -62,13 +62,17 @@ class BailianTTSProvider(TTSProvider):
         else:
             audio_url = ""
 
+        # 同时返回 base64（前端播放）和 URL（备用）
         if audio_url:
             resp = await client.get(audio_url)
             resp.raise_for_status()
             audio_b64 = base64.b64encode(resp.content).decode("utf-8")
+        else:
+            audio_b64 = ""
 
         return TTSResult(
             audio_base64=audio_b64,
+            audio_url=audio_url,
             fmt=fmt,
             duration_ms=0,
         )

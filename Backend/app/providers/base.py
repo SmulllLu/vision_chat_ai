@@ -100,10 +100,11 @@ class ASRResult:
 
 
 class TTSResult:
-    __slots__ = ("audio_base64", "fmt", "duration_ms")
+    __slots__ = ("audio_base64", "audio_url", "fmt", "duration_ms")
 
-    def __init__(self, audio_base64: str, fmt: str = "mp3", duration_ms: int = 0):
+    def __init__(self, audio_base64: str = "", audio_url: str = "", fmt: str = "mp3", duration_ms: int = 0):
         self.audio_base64 = audio_base64
+        self.audio_url = audio_url
         self.fmt = fmt
         self.duration_ms = duration_ms
 

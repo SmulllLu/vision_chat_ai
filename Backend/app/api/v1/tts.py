@@ -17,7 +17,8 @@ class TTSRequest(BaseModel):
 
 
 class TTSResponse(BaseModel):
-    audio_base64: str
+    audio_base64: str = ""
+    audio_url: str = ""
     format: str
 
 
@@ -33,6 +34,10 @@ async def synthesize(
             voice=body.voice,
             fmt=body.format,
         )
-        return TTSResponse(audio_base64=result.audio_base64, format=result.fmt)
+        return TTSResponse(
+            audio_base64=result.audio_base64,
+            audio_url=result.audio_url,
+            format=result.fmt,
+        )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
