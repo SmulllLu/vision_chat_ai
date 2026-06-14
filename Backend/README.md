@@ -38,6 +38,39 @@ uv run uvicorn app.main:app --reload --host 0.0.0.0 --port 8080
 | `/api/v1/asr` | POST | 语音识别 |
 | `/api/v1/tts` | POST | 语音合成 |
 
+## 模型配置
+
+| 配置项 | 默认值 | 说明 |
+|--------|--------|------|
+| `VISION_MODEL` | `qwen-vl-plus` | 视觉模型（需支持多模态） |
+| `LLM_MODEL` | `qwen-turbo` | 对话模型（快速响应） |
+| `TTS_MODEL` | `qwen3-tts-flash` | 语音合成模型 |
+| `TTS_VOICE` | `Cherry` | 默认 TTS 音色 |
+
+### TTS 可用音色
+
+| 音色 | 描述 |
+|------|------|
+| `Cherry` | 芊悦 · 阳光亲切女声 |
+| `Serena` | 苏瑶 · 温柔小姐姐 |
+| `Maia` | 四月 · 知性女声 |
+| `Stella` | 少女阿月 · 甜美女声 |
+| `Ethan` | 晨煦 · 阳光温暖男声 |
+| `Kai` | 凯 · 质感男声 |
+| `Neil` | 阿闻 · 新闻主持男声 |
+
+## 对话流程
+
+```
+用户消息 + 摄像头帧（可选）
+    ↓
+ChatService 编排
+    ├── 有图片 → qwen-vl-plus 视觉分析（~2s）→ 画面描述注入上下文
+    └── 无图片 → 跳过视觉
+    ↓
+qwen-turbo 流式对话 → SSE 逐字输出
+```
+
 ## 项目结构
 
 ```
@@ -46,20 +79,20 @@ app/
 ├── config.py            # pydantic-settings 配置
 ├── api/v1/              # API 路由层
 │   ├── router.py        # 路由聚合
-│   ├── chat.py          # 多模态对话
+│   ├── chat.py          # 多模态对话 + SSE 流式
 │   ├── vision.py        # 图片分析
 │   ├── asr.py           # 语音识别
-│   └── tts.py           # 语音合成
+│   └── tts.py           # 语音合成（返回 base64 + URL）
 ├── services/
-│   └── chat.py          # ChatService 对话编排
+│   └── chat.py          # ChatService 多模态对话编排
 ├── providers/           # Provider 抽象层
-│   ├── base.py          # ABC 基类
-│   ├── mock.py          # Mock 实现
+│   ├── base.py          # ABC 基类 + 返回类型
+│   ├── mock.py          # Mock 实现（无 API Key 可用）
 │   ├── __init__.py      # 工厂函数
-│   ├── llm/bailian.py   # 百炼 LLM + Vision
-│   ├── asr/baidu.py     # 百度 ASR
-│   └── tts/bailian.py   # 百炼 TTS
-├── models/              # Pydantic 数据模型
+│   ├── llm/bailian.py   # 百炼 LLM + Vision Provider
+│   ├── asr/baidu.py     # 百度 ASR Provider
+│   └── tts/bailian.py   # 百炼 TTS Provider
+├── models/              # Pydantic 请求/响应模型
 ├── core/                # 依赖注入 + 异常体系
 ├── middleware/           # 中间件（预留）
 └── utils/               # 工具模块
@@ -79,3 +112,10 @@ BAIDU_SECRET_KEY=xxxxxxxx
 ```
 
 默认 Provider 已设为 `bailian` + `baidu`，启动即可使用真实服务。
+
+## 视觉优化
+
+- 帧分辨率 240×180，JPEG 质量 0.5，单帧约 4KB
+- 视觉分析 `max_tokens=256` 精简短描述
+- 前端每 3 秒捕捉一帧，最多缓存 1 帧
+- 视觉分析完成前先发 SSE 占位符，前端立即显示 typing 动画
