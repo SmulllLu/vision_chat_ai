@@ -1,14 +1,14 @@
 <template>
   <div class="chat-messages" ref="scrollContainer" @scroll="onScroll">
-    <!-- 空状态 -->
-    <div v-if="messages.length === 0" class="empty-state">
+    <!-- 空状态：摄像头关闭时显示欢迎页 -->
+    <div v-if="messages.length === 0 && !cameraActive" class="empty-state">
       <div class="empty-icon-wrapper">
-        <AppIcon name="chat" :size="48" class="empty-icon" />
+        <AppIcon name="chat" :size="64" class="empty-icon" />
       </div>
       <h2 class="empty-title">Vision Chat AI</h2>
       <p class="empty-desc">
-        点击 <AppIcon name="camera" :size="14" class="empty-inline-icon" /> 打开摄像头，让 AI 看到你的世界<br />
-        输入消息或点击 <AppIcon name="mic" :size="14" class="empty-inline-icon" /> 开始语音对话
+        点击 <AppIcon name="camera" :size="16" class="empty-inline-icon" /> 打开摄像头，让 AI 看到你的世界<br />
+        输入消息或点击 <AppIcon name="mic" :size="16" class="empty-inline-icon" /> 开始语音对话
       </p>
     </div>
 
@@ -44,6 +44,7 @@ export default {
   components: { ChatMessage, AppIcon },
   props: {
     messages: { type: Array, required: true },
+    cameraActive: { type: Boolean, default: false },
   },
   data() {
     return {
@@ -107,37 +108,38 @@ export default {
 }
 
 .empty-icon-wrapper {
-  width: 96px;
-  height: 96px;
-  border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, var(--accent-muted), rgba(74,108,247,0.08));
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(74,108,247,0.2), rgba(107,92,231,0.1));
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--space-8);
   color: var(--accent-primary);
-  opacity: 0.7;
+  box-shadow: 0 0 60px rgba(74,108,247,0.15);
 }
 
 .empty-title {
-  font-size: var(--font-size-2xl);
+  font-size: 32px;
   font-weight: var(--font-weight-bold);
   background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-primary) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+  letter-spacing: -0.5px;
 }
 
 .empty-desc {
-  font-size: var(--font-size-base);
+  font-size: 16px;
   color: var(--text-tertiary);
-  line-height: var(--line-height-relaxed);
-  max-width: 320px;
+  line-height: 1.8;
+  max-width: 380px;
 }
 
 .empty-inline-icon {
-  vertical-align: -2px;
+  vertical-align: -3px;
   color: var(--accent-primary);
 }
 

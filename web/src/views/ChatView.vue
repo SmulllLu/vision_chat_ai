@@ -19,6 +19,7 @@
       <ChatMessages
         ref="chatMessages"
         :messages="messages"
+        :camera-active="cameraState === 'active' || cameraState === 'paused'"
       />
 
       <ChatInput
