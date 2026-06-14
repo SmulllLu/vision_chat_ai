@@ -55,6 +55,8 @@ class ChatService:
     async def _chat_with_images_stream(
         self, messages: list[dict], images_base64: list[str], model: str | None, max_tokens: int, temperature: float
     ):
+        # 先发一个占位符，让前端立即显示 typing 动画
+        yield " "
         vision_prompt = self._build_vision_prompt(messages)
         vision_result = await self.vision.analyze(images_base64, vision_prompt, max_tokens=1024)
         augmented = list(messages) + [

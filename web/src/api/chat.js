@@ -115,6 +115,8 @@ export function streamChatWithCallback(messages, imagesBase64 = [], callbacks = 
       })
       for await (const chunk of gen) {
         if (onChunk) onChunk(chunk)
+        // 控制打字速度：每个 chunk 间隔 ~30ms（约 33 字/秒）
+        await new Promise((r) => setTimeout(r, 30))
       }
       if (onDone) onDone()
     } catch (err) {

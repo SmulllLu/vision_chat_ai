@@ -13,8 +13,14 @@
 
     <div class="message-bubble">
       <div class="message-content">
-        {{ message.content }}
-        <span v-if="message.isStreaming" class="streaming-cursor">▎</span>
+        <!-- 空内容 + 流式中 = 显示 typing 动画 -->
+        <span v-if="message.isStreaming && !message.content" class="typing-dots">
+          <span></span><span></span><span></span>
+        </span>
+        <template v-else>
+          {{ message.content }}
+          <span v-if="message.isStreaming" class="streaming-cursor">▎</span>
+        </template>
       </div>
       <div class="message-footer">
         <span class="message-time">{{ formattedTime }}</span>
@@ -131,6 +137,30 @@ export default {
   color: var(--accent-primary);
   animation: blink 0.8s step-end infinite;
   font-weight: var(--font-weight-normal);
+}
+
+/* ---- typing 三点动画 ---- */
+.typing-dots {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  height: 20px;
+}
+
+.typing-dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+  animation: typing-bounce 1.2s ease-in-out infinite;
+}
+
+.typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.3; }
+  30% { transform: translateY(-6px); opacity: 1; }
 }
 
 .message-footer {
