@@ -295,3 +295,4 @@ uv run pytest tests/integration/  # 仅集成测试
 
 - [后端文档](./Backend/README.md)
 - [前端文档](./web/README.md)
+- [项目演示视频]()
