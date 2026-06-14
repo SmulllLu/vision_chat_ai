@@ -5,7 +5,40 @@ from typing import AsyncIterator
 
 import httpx
 
+from app.core.exceptions import ProviderAuthError, ProviderError, ProviderQuotaError, ProviderRateLimitError
 from app.providers.base import ChatResult, LLMProvider, VisionProvider, VisionResult
+
+
+def _handle_http_error(e: httpx.HTTPStatusError, provider: str):
+    status = e.response.status_code
+    detail = ""
+    try:
+        body = e.response.json()
+        detail = body.get("message", body.get("error", {}).get("message", ""))
+    except Exception:
+        body_text = e.response.text[:500] if e.response.text else ""
+        detail = body_text
+
+    if status == 401:
+        raise ProviderAuthError(
+            f"API Key 无效或已过期，请检查 BAILIAN_API_KEY 配置: {detail}",
+            provider=provider,
+            cause=e,
+        )
+    elif status == 429:
+        raise ProviderRateLimitError(
+            f"请求频率超限，请稍后重试: {detail}", provider=provider, cause=e
+        )
+    elif status == 402:
+        raise ProviderQuotaError(
+            f"额度不足，请检查阿里云百炼账户余额: {detail}", provider=provider, cause=e
+        )
+    else:
+        raise ProviderError(
+            f"百炼 API 请求失败 (HTTP {status}): {detail}",
+            provider=provider,
+            cause=e,
+        )
 
 
 class BailianVisionProvider(VisionProvider):
@@ -72,7 +105,10 @@ class BailianVisionProvider(VisionProvider):
                 "max_tokens": max_tokens,
             },
         )
-        response.raise_for_status()
+        try:
+            response.raise_for_status()
+        except httpx.HTTPStatusError as e:
+            _handle_http_error(e, "bailian")
         data = response.json()
         choice = data["choices"][0]
         return {
@@ -84,33 +120,36 @@ class BailianVisionProvider(VisionProvider):
 
     async def _call_api_stream(self, messages: list[dict], max_tokens: int) -> AsyncIterator[str]:
         client = await self._get_client()
-        async with client.stream(
-            "POST",
-            f"{self.base_url}/chat/completions",
-            headers={
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": self.model,
-                "messages": messages,
-                "max_tokens": max_tokens,
-                "stream": True,
-            },
-        ) as response:
-            response.raise_for_status()
-            async for line in response.aiter_lines():
-                if line.startswith("data: "):
-                    data = line[6:]
-                    if data == "[DONE]":
-                        break
-                    try:
-                        chunk = json.loads(data)
-                        delta = chunk.get("choices", [{}])[0].get("delta", {})
-                        if "content" in delta:
-                            yield delta["content"]
-                    except json.JSONDecodeError:
-                        continue
+        try:
+            async with client.stream(
+                "POST",
+                f"{self.base_url}/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": self.model,
+                    "messages": messages,
+                    "max_tokens": max_tokens,
+                    "stream": True,
+                },
+            ) as response:
+                response.raise_for_status()
+                async for line in response.aiter_lines():
+                    if line.startswith("data: "):
+                        data = line[6:]
+                        if data == "[DONE]":
+                            break
+                        try:
+                            chunk = json.loads(data)
+                            delta = chunk.get("choices", [{}])[0].get("delta", {})
+                            if "content" in delta:
+                                yield delta["content"]
+                        except json.JSONDecodeError:
+                            continue
+        except httpx.HTTPStatusError as e:
+            _handle_http_error(e, "bailian")
 
     async def close(self):
         if self._client:
@@ -151,7 +190,10 @@ class BailianLLMProvider(LLMProvider):
                 "temperature": temperature,
             },
         )
-        response.raise_for_status()
+        try:
+            response.raise_for_status()
+        except httpx.HTTPStatusError as e:
+            _handle_http_error(e, "bailian")
         data = response.json()
         choice = data["choices"][0]
         return ChatResult(
@@ -167,34 +209,37 @@ class BailianLLMProvider(LLMProvider):
     ) -> AsyncIterator[str]:
         use_model = model or self.model
         client = await self._get_client()
-        async with client.stream(
-            "POST",
-            f"{self.base_url}/chat/completions",
-            headers={
-                "Authorization": f"Bearer {self.api_key}",
-                "Content-Type": "application/json",
-            },
-            json={
-                "model": use_model,
-                "messages": messages,
-                "max_tokens": max_tokens,
-                "temperature": temperature,
-                "stream": True,
-            },
-        ) as response:
-            response.raise_for_status()
-            async for line in response.aiter_lines():
-                if line.startswith("data: "):
-                    data = line[6:]
-                    if data == "[DONE]":
-                        break
-                    try:
-                        chunk = json.loads(data)
-                        delta = chunk.get("choices", [{}])[0].get("delta", {})
-                        if "content" in delta:
-                            yield delta["content"]
-                    except json.JSONDecodeError:
-                        continue
+        try:
+            async with client.stream(
+                "POST",
+                f"{self.base_url}/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": use_model,
+                    "messages": messages,
+                    "max_tokens": max_tokens,
+                    "temperature": temperature,
+                    "stream": True,
+                },
+            ) as response:
+                response.raise_for_status()
+                async for line in response.aiter_lines():
+                    if line.startswith("data: "):
+                        data = line[6:]
+                        if data == "[DONE]":
+                            break
+                        try:
+                            chunk = json.loads(data)
+                            delta = chunk.get("choices", [{}])[0].get("delta", {})
+                            if "content" in delta:
+                                yield delta["content"]
+                        except json.JSONDecodeError:
+                            continue
+        except httpx.HTTPStatusError as e:
+            _handle_http_error(e, "bailian")
 
     async def close(self):
         if self._client:
