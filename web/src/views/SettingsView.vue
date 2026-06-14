@@ -7,33 +7,6 @@
 
         <h1 class="page-title">设置</h1>
 
-        <!-- API 配置 -->
-        <section class="settings-card">
-          <h2 class="card-title">API 配置</h2>
-
-          <div class="form-group">
-            <label class="form-label" for="apiBaseUrl">API Base URL</label>
-            <input
-              id="apiBaseUrl"
-              v-model="form.apiBaseUrl"
-              type="text"
-              class="form-input"
-              placeholder="http://localhost:8000"
-            />
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="modelName">模型名称</label>
-            <input
-              id="modelName"
-              v-model="form.modelName"
-              type="text"
-              class="form-input"
-              placeholder="qwen-plus"
-            />
-          </div>
-        </section>
-
         <!-- 摄像头设置 -->
         <section class="settings-card">
           <h2 class="card-title">摄像头设置</h2>
@@ -145,8 +118,6 @@
 
 <script>
 const DEFAULTS = {
-  apiBaseUrl: 'http://localhost:8000',
-  modelName: 'qwen-plus',
   frameInterval: 2,
   maxFrames: 10,
   frameWidth: 640,
